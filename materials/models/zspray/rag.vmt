@@ -1,0 +1,6 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "models/zspray/rag"
+	"$nocull" "1"
+	"$halflambert" "1"
+}

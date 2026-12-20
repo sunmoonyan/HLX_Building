@@ -1,0 +1,8 @@
+"VertexLitGeneric"
+{
+	"$basetexture" "hlx_entity/damage/cracks"
+	"$decal" 1
+	"$translucent" 1
+	"$vertexalpha" 1
+	"$model" 1
+}

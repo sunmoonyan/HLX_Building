@@ -1,0 +1,28 @@
+VertexLitGeneric
+{
+	"$basetexture"	"models\weapons\hammer2"
+	"$envmap" "env_cubemap"
+	// reflection: the model's own envmap was at full strength (a mirror);
+	// kept as a faint metallic shine
+	"$envmaptint" "[0.06 0.06 0.06]"
+	"$envmapcontrast" 0
+	"$envmapsaturation" 0.5
+
+	"$blink" 0.0
+	"Proxies"
+	{
+		"Sine"
+		{
+			"resultVar"	"$blink"
+			"sineperiod"	1
+			"sinemin"		0
+			"sinemax"	1
+		}
+
+		"HighlightWeapon"
+		{
+			"resultVar"	"$selfillumtint"
+			"blinkVar"	"$blink"
+		}
+	}
+}
