@@ -2,8 +2,6 @@
 
 A complete building system for Helix: place props on a grid with the hammer, save and paste duplications, use the sandbox and Wiremod tools, and paint everything with the spray can. Everything is configurable in game and works with a permission system.
 
-Requires **hlx_entity**.
-
 ## Features
 - Hammer – Build with props from the spawn menu, placed on a snapping grid (floors, walls, tops of props) with a fine grid, precision mode and free rotation. Flat props like posters turn to lie against walls by themselves.
 - Prop Menu – A clean menu with the categories of the spawn menu, a Home page (recent props, duplications and tools), favorites and collections.
