@@ -49,6 +49,13 @@ function ix.entityplacing.GetStabilityColor(percent)
 	return Color(215, 90, 85)
 end
 
+-- Whether this is an entity placed from an item (hlx_entity), as opposed to
+-- a prop: those have the tooltip, not the indicator under the crosshair.
+local function IsItemEntity(entity)
+	return IsValid(entity) and entity:GetClass() ~= "prop_physics" and ix.entityplacing.itemsByClass ~= nil
+		and ix.entityplacing.itemsByClass[entity:GetClass()] ~= nil
+end
+
 -- The placed prop the player is looking at, looked for a few times a second.
 local function GetLookedProp(client)
 	if (CurTime() >= nextLook) then
@@ -76,7 +83,7 @@ function PLUGIN:HUDPaint()
 
 	local entity = GetLookedProp(client)
 
-	if (not entity) then return end
+	if (not entity or IsItemEntity(entity)) then return end
 
 	local durability, stability = ix.entityplacing.GetPropHealth(entity)
 
@@ -104,6 +111,69 @@ function PLUGIN:HUDPaint()
 	if (stability) then
 		draw.SimpleTextOutlined(L("entStability", stability), FONT, x, y, ix.entityplacing.GetStabilityColor(stability),
 			TEXT_ALIGN_CENTER, TEXT_ALIGN_TOP, 1, SHADOW)
+	end
+end
+
+-- The entities placed from items (hlx_entity) show their durability and
+-- stability as rows of their tooltip instead of under the crosshair (the
+-- props keep the indicator above). hlx_entity adds the rows once the tooltip
+-- is built (see its cl_hooks.lua), which keep up with the entity while it is
+-- looked at.
+function ix.entityplacing.AddTooltipHealth(tooltip, entity)
+	if (not ix.entityplacing.DurabilityEnabled() and not ix.entityplacing.StabilityEnabled()) then return end
+	if (not ix.entityplacing.IsBuilt(entity) or not IsItemEntity(entity)) then return end
+
+	local durability, stability = ix.entityplacing.GetPropHealth(entity)
+
+	-- (each line can be turned off in the settings)
+	if (not ix.config.Get("buildingDurabilityHud", true)) then durability = nil end
+	if (not ix.config.Get("buildingStabilityHud", true)) then stability = nil end
+
+	if (not durability and not stability) then return end
+
+	-- Only when something happens (see buildingHudOnChange): judged when the
+	-- tooltip appears.
+	if (ix.config.Get("buildingHudOnChange", false) and not HasNews(entity, durability, stability)) then return end
+
+	local function Track(row, getText, getColor)
+		local lastText
+
+		row.Think = function(this)
+			if (not IsValid(entity)) then return end
+
+			local text, color = getText()
+
+			if (not text or text == lastText) then return end
+
+			lastText = text
+			this:SetText(text)
+			this:SetTextColor(color)
+			this:SizeToContents()
+
+			if (IsValid(tooltip)) then tooltip:SizeToContents() end
+		end
+
+		row:Think()
+	end
+
+	if (durability) then
+		Track(tooltip:AddRow("durability"), function()
+			local current = ix.entityplacing.GetPropHealth(entity)
+
+			if (not current) then return end
+
+			return L("entDurability", current[1], current[2]), color_white
+		end)
+	end
+
+	if (stability) then
+		Track(tooltip:AddRow("stability"), function()
+			local _, percent = ix.entityplacing.GetPropHealth(entity)
+
+			if (not percent) then return end
+
+			return L("entStability", percent), color_white
+		end)
 	end
 end
 

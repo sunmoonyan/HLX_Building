@@ -12,7 +12,7 @@ local Stuck = ix.entityplacing.BoxStuck
 local CELL_SIZE = 128
 -- Stability is worked out this long after something changed (what was placed
 -- in the meantime is worked out together).
-local STABILITY_DELAY = 0.6
+local STABILITY_DELAY = 0.1
 
 -- Whether a prop is one placed with the construction system and still there.
 local function IsPlaced(entity)
@@ -44,7 +44,7 @@ end
 function ix.entityplacing.InitPlaced(entity)
 	if (not IsValid(entity)) then return end
 
-	if (ix.entityplacing.DurabilityEnabled()) then
+	if (ix.entityplacing.DurabilityEnabled() and not entity.ixNoDurability) then
 		local max = ix.entityplacing.GetDurability(entity:GetModel())
 
 		entity.ixDur = max
@@ -186,7 +186,7 @@ function ix.entityplacing.UpdateStability()
 	end
 
 	for _, entity in ipairs(candidates) do
-		if (IsPlaced(entity)) then
+		if (IsPlaced(entity) and not entity.ixNoStability) then
 			local mins, maxs = entity:WorldSpaceAABB()
 
 			props[#props + 1] = entity
