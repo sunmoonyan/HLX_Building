@@ -34,7 +34,7 @@ end
 -- turned (drag) and zoomed (wheel). `entry` is what DecodeBuildPlan gives.
 function PLUGIN:OpenBuildPlanPreview(entry)
 	if (not entry) then
-		notification.AddLegacy(L("entPlanInvalid"), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entPlanInvalid")
 		return
 	end
 

@@ -548,11 +548,29 @@ net.Receive("ixHammerDelete", function(len, client)
 	local tool = entity:GetClass() ~= "prop_physics"
 
 	-- (what a tool placed: the hammer deletes it as it deletes its props)
-	if (tool and (not entity:GetNWBool("ixToolMade", false) or entity:IsPlayer() or entity:IsNPC() or entity:IsWorld()
+	-- An entity made from an item (hlx_entity) is not deleted: it goes back
+	-- to the inventory of its owner, and stays where it is when there is no
+	-- room for it.
+	local isItem = ix.entityplacing.IsItemEntity and ix.entityplacing.IsItemEntity(entity)
+
+	if (tool and not isItem and (not entity:GetNWBool("ixToolMade", false) or entity:IsPlayer() or entity:IsNPC() or entity:IsWorld()
 	or entity:IsVehicle())) then return end
 
 	if (not ix.entityplacing.OwnsProp(entity, client)) then
 		client:NotifyLocalized("entNotOwner")
+		return
+	end
+
+	if (isItem) then
+		local item = ix.entityplacing.itemsByClass[entity:GetClass()]
+		local name = item:GetName()
+
+		if (ix.entityplacing.PickupItemEntity(client, entity)) then
+			PlayDeleteSound(entity)
+			client:NotifyLocalized("entPickedUp", name)
+			ix.entityplacing.SwingHammer(client, "break")
+		end
+
 		return
 	end
 

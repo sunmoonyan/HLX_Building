@@ -7,7 +7,7 @@ ix.grid = ix.grid or {}
 
 ix.config.Add("buildingGridSize", 16, "Size (in units) of one MAIN world grid cell. This never changes per-prop - see ix.grid.GetLayout for the per-prop secondary grid.", nil, {
     data = {min = 4, max = 128, decimals = 0},
-    category = "Item Ent"
+    category = "Building"
 })
 
 local MAX_SUBDIVISIONS = 16
@@ -16,7 +16,7 @@ local MAX_SUBDIVISIONS = 16
 -- per side whatever the prop's size, for fine positioning.
 ix.config.Add("buildingGridFineSubdivisions", 9, "Slices per side of a main grid cell while E is held when placing a building prop (the fine grid).", nil, {
     data = {min = 2, max = MAX_SUBDIVISIONS, decimals = 0},
-    category = "Item Ent"
+    category = "Building"
 })
 
 function ix.grid.GetCellSize()
@@ -26,7 +26,7 @@ end
 
 ix.config.Add("buildingReachScale", 1.5, "How much farther a prop can be placed per unit of its own size: reach = 200 + (largest dimension of the prop) x this. 0 = the same reach for every prop.", nil, {
     data = {min = 0, max = 10, decimals = 1},
-    category = "Item Ent"
+    category = "Building"
 })
 
 -- The reach of the construction tool for a prop that needs none of the

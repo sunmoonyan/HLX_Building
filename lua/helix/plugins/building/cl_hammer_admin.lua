@@ -247,7 +247,7 @@ local REASONS = {
 }
 
 function store.Explain(reason)
-	notification.AddLegacy(L(REASONS[reason] or "entAdminFailed"), NOTIFY_ERROR, 4)
+	ix.util.NotifyLocalized(REASONS[reason] or "entAdminFailed")
 end
 
 -- ---------------------------------------------------------------------------

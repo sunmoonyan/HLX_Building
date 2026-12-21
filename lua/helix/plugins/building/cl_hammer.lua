@@ -2402,9 +2402,9 @@ end
 -- Why a folder couldn't be made or renamed.
 function PANEL:ExplainFolder(reason)
 	if (reason == "exists") then
-		notification.AddLegacy(L("entDupeFolderExists"), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entDupeFolderExists")
 	elseif (reason) then
-		notification.AddLegacy(L("entAdminFailed"), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entAdminFailed")
 	end
 end
 

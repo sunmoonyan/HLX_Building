@@ -322,7 +322,7 @@ function SAVE:Save()
 	end
 
 	if (#entities == 0) then
-		notification.AddLegacy(L("entDupeNothing"), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entDupeNothing")
 		self:Remove()
 		return
 	end
@@ -332,21 +332,21 @@ function SAVE:Save()
 	local max = ix.entityplacing.dupefile.MaxEntities()
 
 	if (#entities > max) then
-		notification.AddLegacy(L("entDupeTooMany", max), NOTIFY_ERROR, 5)
+		ix.util.NotifyLocalized("entDupeTooMany", max)
 		return
 	end
 
 	PLUGIN:SaveFullDuplication(self.name:GetValue(), entities, function(entry, reason)
 		if (not entry) then
-			notification.AddLegacy(reason == "full" and L("entDupeFull") or L("entDupeFailed"), NOTIFY_ERROR, 5)
+			ix.util.NotifyLocalized(reason == "full" and "entDupeFull" or "entDupeFailed")
 			return
 		end
 
-		notification.AddLegacy(L("entDupeSaved", entry.name, #entry.props), NOTIFY_GENERIC, 5)
+		ix.util.NotifyLocalized("entDupeSaved", entry.name, #entry.props)
 		surface.PlaySound("buttons/button14.wav")
 	end)
 
-	notification.AddLegacy(L("entDupeSaving"), NOTIFY_HINT, 3)
+	ix.util.NotifyLocalized("entDupeSaving")
 
 	if (IsValid(weapon)) then weapon:StopSelection() end
 
@@ -366,7 +366,7 @@ function PLUGIN:OpenDuplicationSave(weapon)
 	if (IsValid(self.dupeSave)) then self.dupeSave:Remove() end
 
 	if (table.Count(weapon.Selected or {}) == 0) then
-		notification.AddLegacy(L("entDupeNothing"), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entDupeNothing")
 		return
 	end
 

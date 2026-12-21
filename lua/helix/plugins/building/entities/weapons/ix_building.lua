@@ -120,6 +120,21 @@ function SWEP:SilenceGhost( ghost )
 	end
 end
 
+-- Every ghost made, whoever made it (weak: gone with the entity). Only one
+-- ghost can be out at a time: a second one - from a copy of the weapon that
+-- was made again on the client, say - would stay where it was made, never
+-- moved, so a new ghost takes the others away.
+local liveGhosts = setmetatable( {}, { __mode = "k" } )
+
+local function RemoveOtherGhosts( keep )
+	for ghost in pairs( liveGhosts ) do
+		if ( ghost ~= keep ) then
+			if ( IsValid( ghost ) ) then ghost:Remove() end
+			liveGhosts[ghost] = nil
+		end
+	end
+end
+
 function SWEP:MakeGhostFurniture( model, pos, angle )
 
 	util.PrecacheModel( model )
@@ -130,6 +145,7 @@ function SWEP:MakeGhostFurniture( model, pos, angle )
 	if ( !IsFirstTimePredicted() ) then return end
 
 	self:ReleaseGhostEntity()
+	RemoveOtherGhosts()
 
 	-- util.IsValidProp() only accepts models compiled as physics props, which
 	-- excludes plain pickup-item models (e.g. models/items/hevsuit.mdl) used
@@ -147,6 +163,8 @@ function SWEP:MakeGhostFurniture( model, pos, angle )
 		self.GhostEntity = nil
 		return
 	end
+
+	liveGhosts[ self.GhostEntity ] = true
 
 	-- A new object starts unturned.
 	self.furnitureAngles = nil
@@ -206,14 +224,20 @@ end
 
 -- The boxes (world mins, maxs) of the props about to be placed where the
 -- ghost is, for the stability check (the hammer's duplications give all of
--- theirs). Nil when this tool places no constructed props.
+-- theirs). Nil when this tool places no constructed props. The second value
+-- is whether they have to be held up (false: only kept from under the player).
 function SWEP:GetPlacementBoxes( ent )
 	local furniture = self:GetOwner():GetLocalVar( "furniture", false )
 
-	-- (an item's entity isn't a constructed prop: no stability)
-	if ( !istable( furniture ) or !furniture.free ) then return end
+	if ( !istable( furniture ) ) then return end
 
-	return { ix.entityplacing.GetModelBox( ent:GetModel(), self.PlaceOrigin, self.PlaceAngles ) }
+	-- (an item's entity only needs to be held up when entities have a
+	-- stability: hlx_entity's entityStability; under the player it never goes)
+	if ( furniture.class and !furniture.free and !( ix.entityplacing.ItemEntityStability and ix.entityplacing.ItemEntityStability() ) ) then
+		return { ix.entityplacing.GetModelBox( ent:GetModel(), self.PlaceOrigin, self.PlaceAngles ) }, false
+	end
+
+	return { ix.entityplacing.GetModelBox( ent:GetModel(), self.PlaceOrigin, self.PlaceAngles ) }, true
 end
 
 -- Whether placing here is refused because nothing would hold the prop up
@@ -256,9 +280,9 @@ function SWEP:UpdatePlacementCheck( ent )
 		return
 	end
 
-	local boxes = self:GetPlacementBoxes( ent )
+	local boxes, needsSupport = self:GetPlacementBoxes( ent )
 	-- (refused too when it would be under the player)
-	local unstable = boxes != nil and ( !ix.entityplacing.CanPlaceStably( boxes ) or ix.entityplacing.AnyUnderPlayer( self:GetOwner(), boxes ) )
+	local unstable = boxes != nil and ( ( needsSupport != false and !ix.entityplacing.CanPlaceStably( boxes ) ) or ix.entityplacing.AnyUnderPlayer( self:GetOwner(), boxes ) )
 
 	self.PlaceCheckOrigin, self.PlaceCheckAngles = Vector( origin ), Angle( angles )
 	self.PlaceCheckTime = now + ( moved and PLACE_CHECK_MIN + ( boxes and #boxes or 1 ) * 0.002 or PLACE_CHECK_INTERVAL )
@@ -466,6 +490,13 @@ end
 -- there is one, moved every tick, gone when there isn't. Returns whether an
 -- object is being placed.
 function SWEP:TrackFurniture( owner )
+	-- Only the weapon the player holds has a ghost: another copy of it (the
+	-- same class) lets its own go and does nothing.
+	if (owner:GetActiveWeapon() ~= self) then
+		self:ReleaseGhostEntity()
+		return false
+	end
+
 	local furniture = owner:GetLocalVar("furniture", nil)
 	local wantModel = istable(furniture) and furniture.model or nil
 
@@ -616,7 +647,7 @@ function SWEP:RefuseUnstable()
 	local boxes = IsValid(self.GhostEntity) and self:GetPlacementBoxes(self.GhostEntity)
 	local under = boxes and ix.entityplacing.AnyUnderPlayer(self:GetOwner(), boxes)
 
-	notification.AddLegacy(L(under and "entUnderPlayer" or "entUnstablePlace"), NOTIFY_ERROR, 3)
+	ix.util.NotifyLocalized(under and "entUnderPlayer" or "entUnstablePlace")
 
 	return true
 end

@@ -58,7 +58,7 @@ ITEM.functions.Claim = {
 		local entry = ix.entityplacing.DecodeBuildPlan(itemTable.data)
 
 		if (not plugin or not plugin.dupeStore or not entry) then
-			notification.AddLegacy(L("entPlanInvalid"), NOTIFY_ERROR, 4)
+			ix.util.NotifyLocalized("entPlanInvalid")
 
 			return false
 		end
@@ -66,12 +66,12 @@ ITEM.functions.Claim = {
 		local saved, reason = plugin.dupeStore.Save(entry.name, entry.props)
 
 		if (not saved) then
-			notification.AddLegacy(L(reason == "full" and "entPlanFull" or "entPlanInvalid"), NOTIFY_ERROR, 4)
+			ix.util.NotifyLocalized(reason == "full" and "entPlanFull" or "entPlanInvalid")
 
 			return false
 		end
 
-		notification.AddLegacy(L("entPlanClaimed", saved.name), NOTIFY_GENERIC, 4)
+		ix.util.NotifyLocalized("entPlanClaimed", saved.name)
 	end,
 	OnRun = function(itemTable)
 		-- (only reached when the client has saved it)

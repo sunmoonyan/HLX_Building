@@ -377,17 +377,25 @@ net.Receive("CreateFurniture", function(len, client)
 		return
 	end
 
+	-- The box it takes up: an entity of an item by its own model, which can
+	-- differ from the item's.
+	local placeBox = ix.entityplacing.GetModelBox(furniture.class and ent:GetModel() or model, pos, ang)
+
 	-- Under the player: not placed, not paid.
-	if (not furniture.class and ix.entityplacing.AnyUnderPlayer(client, {ix.entityplacing.GetModelBox(model, pos, ang)})) then
+	if (ix.entityplacing.AnyUnderPlayer(client, {placeBox})) then
 		ent:Remove()
 		client:NotifyLocalized("entUnderPlayer")
 		client.ixNextConstruction = CurTime() + FAILED_COOLDOWN
 		return
 	end
 
-	-- Nothing to hold it up (stability on): not placed, not paid.
-	if (ix.entityplacing.StabilityEnabled() and not furniture.class
-	and not ix.entityplacing.CanPlaceStably({ix.entityplacing.GetModelBox(model, pos, ang)}, ent)) then
+	-- Nothing to hold it up (stability on): not placed, not paid. An entity
+	-- of an item only needs it when entities have a stability (hlx_entity's
+	-- entityStability).
+	local needsSupport = not furniture.class or (ix.entityplacing.ItemEntityStability and ix.entityplacing.ItemEntityStability())
+
+	if (ix.entityplacing.StabilityEnabled() and needsSupport
+	and not ix.entityplacing.CanPlaceStably({placeBox}, ent)) then
 		ent:Remove()
 		client:NotifyLocalized("entUnstablePlace")
 		client.ixNextConstruction = CurTime() + FAILED_COOLDOWN

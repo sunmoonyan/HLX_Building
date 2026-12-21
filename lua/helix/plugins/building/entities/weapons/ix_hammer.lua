@@ -533,7 +533,7 @@ function SWEP:TrackDeletion( owner, placing )
 	end
 
 	-- (in tool mode: what the tools made too)
-	if (!IsValid(target) or (target:GetClass() != "prop_physics" and !target:GetNWBool("ixToolMade", false)) or target:IsPlayer() or target:IsNPC()
+	if (!IsValid(target) or (target:GetClass() != "prop_physics" and !target:GetNWBool("ixToolMade", false) and !(ix.entityplacing.IsItemEntity and ix.entityplacing.IsItemEntity(target))) or target:IsPlayer() or target:IsNPC()
 	or !ix.entityplacing.OwnsProp(target, owner)) then
 		target = nil
 	end
@@ -630,7 +630,7 @@ function SWEP:ClickSelect(owner)
 	end
 
 	if (self:GetSelectedCount() + #added > MAX_SELECTED) then
-		notification.AddLegacy(L("entDupeTooMany", MAX_SELECTED), NOTIFY_ERROR, 4)
+		ix.util.NotifyLocalized("entDupeTooMany", MAX_SELECTED)
 
 		return
 	end
@@ -725,7 +725,7 @@ function SWEP:ToggleOrigin(owner)
 	if (!origin) then return end
 
 	if (origin.map and origin.map != "" and origin.map != game.GetMap()) then
-		notification.AddLegacy(L("entDupeWrongMap", origin.map), NOTIFY_ERROR, 5)
+		ix.util.NotifyLocalized("entDupeWrongMap", origin.map)
 		surface.PlaySound("buttons/button10.wav")
 
 		return
@@ -734,7 +734,7 @@ function SWEP:ToggleOrigin(owner)
 	local distance = owner:GetPos():Distance(origin.pos)
 
 	if (distance > self.OriginRange) then
-		notification.AddLegacy(L("entDupeNotThere", math.floor(distance)), NOTIFY_ERROR, 5)
+		ix.util.NotifyLocalized("entDupeNotThere", math.floor(distance))
 		surface.PlaySound("buttons/button10.wav")
 
 		return
@@ -1054,7 +1054,7 @@ function SWEP:PlaceFurniture()
 		if (!ready) then
 			if ((self.dupeWaitNotice or 0) < CurTime()) then
 				self.dupeWaitNotice = CurTime() + 1.5
-				notification.AddLegacy(L(failed and "entDupeFailedUpload" or "entDupeLoading"), failed and NOTIFY_ERROR or NOTIFY_HINT, 3)
+				ix.util.NotifyLocalized(failed and "entDupeFailedUpload" or "entDupeLoading")
 			end
 
 			return

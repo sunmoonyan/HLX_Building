@@ -373,3 +373,36 @@ function ix.entityplacing.QueueStability()
 		ix.entityplacing.UpdateStability()
 	end)
 end
+
+-- A prop moved with the physics gun (or the gravity gun) is not where its
+-- stability was worked out: whether it stands on the ground is forgotten, and
+-- everything is worked out again from where it is put down. A prop that is
+-- put down loose (not frozen) keeps moving a moment, so it is looked at again
+-- a little later too.
+local SETTLE_DELAY = 1
+
+local function Moved(entity)
+	if (not IsPlaced(entity)) then return end
+
+	entity.ixGrounded = nil
+	ix.entityplacing.QueueStability()
+
+	timer.Simple(SETTLE_DELAY, function()
+		if (IsValid(entity)) then
+			entity.ixGrounded = nil
+			ix.entityplacing.QueueStability()
+		end
+	end)
+end
+
+function PLUGIN:PhysgunDrop(client, entity)
+	Moved(entity)
+end
+
+function PLUGIN:OnPhysgunFreeze(weapon, physObject, entity, client)
+	Moved(entity)
+end
+
+function PLUGIN:GravGunOnDropped(client, entity)
+	Moved(entity)
+end
